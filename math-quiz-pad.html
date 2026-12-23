@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>数感小挑战</title>
+<style>
+  :root{
+    --bg1:#eef4ff; --bg2:#f6f0ff; --bg3:#fff5e9;
+    --card:#ffffff; --ink:#243247; --muted:#6b7a90;
+    --line:#e6ecf7; --brand:#4a7cf0; --brand2:#7c5cff;
+    --brand-soft:#eaf1ff; --ok:#27b07c; --ok-soft:#e4f8ef;
+    --warn:#f0932b; --warn-soft:#fff3e2;
+    --shadow:0 14px 40px rgba(74,124,240,.12);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{height:100%;margin:0;}
+  body{
+    color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    touch-action:manipulation;overscroll-behavior:none;
+    user-select:none;-webkit-user-select:none;
+    display:flex;align-items:center;justify-content:center;padding:16px;
+    background:
+      radial-gradient(circle at 12% 18%, rgba(255,196,102,.28), transparent 34%),
+      radial-gradient(circle at 88% 12%, rgba(124,92,255,.20), transparent 32%),
+      radial-gradient(circle at 80% 88%, rgba(74,124,240,.18), transparent 34%),
+      linear-gradient(135deg,var(--bg1),var(--bg2) 52%,var(--bg3));
+  }
+  .wrap{width:100%;max-width:760px;}
+  .card{
+    position:relative;overflow:hidden;
+    background:var(--card);border:1px solid rgba(255,255,255,.9);
+    border-radius:26px;padding:30px 28px;box-shadow:var(--shadow);
+  }
+  .card::before{
+    content:"";position:absolute;top:0;left:0;right:0;height:6px;
+    background:linear-gradient(90deg,var(--brand),var(--brand2),#ffb84d);
+  }
+  .hide{display:none !important;}
+
+  /* 开始页 */
+  .hero{display:flex;align-items:center;gap:16px;margin:4px 0 8px;}
+  .badge{
+    width:64px;height:64px;flex:none;border-radius:20px;
+    background:linear-gradient(135deg,var(--brand),var(--brand2));
+    display:flex;align-items:center;justify-content:center;font-size:34px;
+    box-shadow:0 8px 20px rgba(74,124,240,.35);transform:rotate(-6deg);
+  }
+  h1{
+    font-size:30px;font-weight:800;margin:0;letter-spacing:.5px;
+    background:linear-gradient(90deg,var(--brand),var(--brand2));
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .hero-sub{font-size:13px;color:var(--muted);margin-top:3px;letter-spacing:1px;}
+  .sub{font-size:15px;color:var(--muted);line-height:1.7;margin:6px 0 24px;}
+  .row{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:24px;}
+  .field{flex:1;min-width:130px;background:var(--bg1);border-radius:16px;padding:12px 14px 10px;}
+  .field label{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;font-weight:600;}
+  .field select{
+    width:100%;font-size:15px;font-weight:600;padding:6px 0;
+    border:none;background:transparent;color:var(--ink);font-family:inherit;outline:none;
+  }
+  .btn{
+    display:block;width:100%;border:none;border-radius:18px;
+    font-size:20px;font-weight:700;padding:18px;cursor:pointer;
+    font-family:inherit;transition:transform .1s ease,box-shadow .15s ease;
+  }
+  .btn:active{transform:scale(.98);}
+  .btn-primary{
+    background:linear-gradient(135deg,var(--brand),var(--brand2));color:#fff;
+    box-shadow:0 10px 24px rgba(74,124,240,.32);
+  }
+  .btn-ghost{background:var(--brand-soft);color:var(--brand);}
+
+  /* 答题页 */
+  .topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:14px;}
+  .timer{
+    display:inline-flex;align-items:center;gap:8px;
+    font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;
+    padding:9px 18px;border-radius:14px;background:var(--brand-soft);color:var(--brand);
+    box-shadow:inset 0 0 0 1px rgba(74,124,240,.12);
+  }
+  .timer.urgent{
+    background:var(--warn-soft);color:var(--warn);
+    animation:pulse 1s ease-in-out infinite;
+  }
+  @keyframes pulse{50%{transform:scale(1.05);}}
+  .progress-txt{font-size:15px;color:var(--muted);font-weight:600;}
+  .bar{position:relative;height:12px;background:#eaf0fb;border-radius:99px;margin-bottom:28px;}
+  .bar > i{
+    display:block;height:100%;width:0;border-radius:99px;
+    background:linear-gradient(90deg,var(--brand),var(--brand2));
+    transition:width .28s ease;
+  }
+  .bar > em{
+    position:absolute;top:50%;left:0;transform:translate(-50%,-55%);
+    font-size:20px;font-style:normal;line-height:1;transition:left .28s ease;
+    filter:drop-shadow(0 2px 3px rgba(0,0,0,.15));
+  }
+  .q-tag{
+    display:inline-block;font-size:13px;font-weight:700;color:var(--brand2);
+    background:#f1edff;padding:6px 14px;border-radius:99px;margin-bottom:12px;
+  }
+  .question{
+    font-size:clamp(42px,7.5vw,66px);font-weight:800;text-align:center;
+    letter-spacing:1px;margin:16px 0 34px;font-variant-numeric:tabular-nums;
+    color:var(--ink);
+  }
+  .question.pop{animation:pop .24s cubic-bezier(.2,.9,.3,1.3);}
+  @keyframes pop{from{transform:scale(.88);opacity:.4;}to{transform:scale(1);opacity:1;}}
+  .options{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+  .opt{
+    position:relative;background:var(--opt,#fff);border:2px solid var(--line);border-radius:20px;
+    padding:22px 10px;min-height:118px;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;
+    box-shadow:0 4px 0 rgba(36,50,71,.05);
+    transition:transform .08s ease,border-color .12s ease,background .12s ease,box-shadow .12s ease;
+  }
+  .opt:active{transform:scale(.96);}
+  .opt .letter{
+    width:28px;height:28px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:14px;color:#fff;font-weight:700;
+  }
+  .opt[data-idx="0"] .letter{background:#4a7cf0;}
+  .opt[data-idx="1"] .letter{background:#7c5cff;}
+  .opt[data-idx="2"] .letter{background:#ff9f43;}
+  .opt .val{font-size:clamp(28px,4.8vw,40px);font-weight:800;font-variant-numeric:tabular-nums;}
+  .opt.pick-ok{
+    border-color:var(--ok);background:var(--ok-soft);
+    box-shadow:0 4px 0 rgba(39,176,124,.2);animation:bounce .3s ease;
+  }
+  .opt.pick-no{
+    border-color:var(--warn);background:var(--warn-soft);
+    box-shadow:0 4px 0 rgba(240,147,43,.2);
+  }
+  @keyframes bounce{50%{transform:scale(1.06);}}
+  .foot{text-align:center;margin-top:22px;}
+  .linkbtn{
+    background:none;border:none;color:var(--muted);font-size:14px;cursor:pointer;
+    text-decoration:underline;font-family:inherit;padding:8px;
+  }
+
+  /* 右下角对错提示 */
+  .toast{
+    position:fixed;right:22px;bottom:22px;z-index:99;
+    display:flex;align-items:center;gap:10px;max-width:calc(100vw - 44px);
+    padding:14px 22px;border-radius:16px;color:#fff;
+    font-size:17px;font-weight:700;box-shadow:0 12px 32px rgba(0,0,0,.22);
+    opacity:0;transform:translateY(20px) scale(.94);
+    transition:opacity .22s ease,transform .24s cubic-bezier(.2,.9,.3,1.25);
+    pointer-events:none;
+  }
+  .toast-ok{background:linear-gradient(135deg,#27b07c,#3fd196);}
+  .toast-no{background:linear-gradient(135deg,#f0932b,#f7ad4e);}
+  .toast.show{opacity:1;transform:translateY(0) scale(1);}
+  .toast.leave{opacity:0;transform:translateY(-12px) scale(.98);}
+  .toast .t-ico{
+    width:28px;height:28px;flex:none;border-radius:50%;
+    background:rgba(255,255,255,.24);display:flex;align-items:center;justify-content:center;
+    font-size:18px;font-weight:800;
+  }
+  .toast b{background:rgba(255,255,255,.22);padding:1px 8px;border-radius:8px;margin-left:3px;}
+
+  /* 结果页 */
+  .result-head{display:flex;align-items:center;gap:14px;margin:4px 0 8px;}
+  .trophy{
+    width:60px;height:60px;flex:none;border-radius:18px;
+    background:linear-gradient(135deg,#ffb84d,#ff8f3f);
+    display:flex;align-items:center;justify-content:center;font-size:32px;
+    box-shadow:0 8px 20px rgba(255,160,67,.35);transform:rotate(6deg);
+  }
+  .result-big{display:flex;gap:14px;flex-wrap:wrap;margin:18px 0 20px;}
+  .stat{
+    flex:1;min-width:120px;background:var(--bg1);border-radius:18px;
+    padding:18px 14px;text-align:center;
+  }
+  .stat .num{font-size:42px;font-weight:800;color:var(--brand);font-variant-numeric:tabular-nums;}
+  .stat .lbl{font-size:14px;color:var(--muted);margin-top:4px;font-weight:600;}
+  .stat.good{background:var(--ok-soft);}
+  .stat.good .num{color:var(--ok);}
+  .stat.time{background:#f1edff;}
+  .stat.time .num{color:var(--brand2);}
+  .cheer{
+    font-size:16px;color:var(--ink);background:linear-gradient(135deg,#eaf1ff,#f3edff);
+    border-radius:16px;padding:16px 18px;line-height:1.6;margin-bottom:20px;font-weight:600;
+  }
+  .review-title{font-size:14px;color:var(--muted);margin:0 0 10px;font-weight:600;}
+  .review{max-height:240px;overflow:auto;display:flex;flex-direction:column;gap:8px;margin-bottom:20px;}
+  .rev-item{display:flex;align-items:center;justify-content:space-between;
+    background:var(--bg1);border-radius:12px;padding:11px 15px;font-size:15px;}
+  .rev-item .expr{font-variant-numeric:tabular-nums;font-weight:600;}
+  .rev-item .ans{font-size:13px;color:var(--muted);}
+  .rev-item .ans b{color:var(--ok);}
+  @media (max-width:480px){
+    .card{padding:24px 18px;}
+    .options{gap:10px;}
+    .opt{min-height:104px;padding:16px 6px;}
+    .hero{gap:12px;}
+    .badge{width:54px;height:54px;font-size:28px;}
+    h1{font-size:25px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 开始页 -->
+  <section id="page-start" class="card">
+    <div class="hero">
+      <div class="badge">🚀</div>
+      <div>
+        <h1>数感小挑战</h1>
+        <div class="hero-sub">MATH SENSE · 数感竞赛模拟</div>
+      </div>
+    </div>
+    <p class="sub">和班里的数感竞赛一样：20 道题，A / B / C 选一个，限时 3 分半。<br>点一下选项就进入下一题，时间到会自动结算。</p>
+    <div class="row">
+      <div class="field">
+        <label>📝 题目数量</label>
+        <select id="set-count">
+          <option value="20" selected>20 题（竞赛同款）</option>
+          <option value="10">10 题（先热身）</option>
+          <option value="30">30 题（加练）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>⏱️ 限时</label>
+        <select id="set-time">
+          <option value="210" selected>3 分 30 秒（竞赛同款）</option>
+          <option value="300">5 分钟（宽松）</option>
+          <option value="150">2 分 30 秒（冲刺）</option>
+        </select>
+      </div>
+      <div class="field">
+        <label>🎯 难度</label>
+        <select id="set-level">
+          <option value="std" selected>标准（小+大数+巧算）</option>
+          <option value="easy">基础（偏小数字）</option>
+          <option value="hard">挑战（大数+巧算更多）</option>
+        </select>
+      </div>
+    </div>
+    <button class="btn btn-primary" id="btn-start">开始挑战 →</button>
+  </section>
+
+  <!-- 答题页 -->
+  <section id="page-quiz" class="card hide">
+    <div class="topbar">
+      <div class="timer" id="timer">⏱ 03:30</div>
+      <div class="progress-txt" id="progress">第 1 / 20 题</div>
+    </div>
+    <div class="bar"><i id="bar-fill"></i><em id="bar-rocket">🚀</em></div>
+    <span class="q-tag" id="q-type">加减法</span>
+    <div class="question" id="question">7 + 5 = ?</div>
+    <div class="options" id="options">
+      <button class="opt" data-idx="0"><span class="letter">A</span><span class="val"></span></button>
+      <button class="opt" data-idx="1"><span class="letter">B</span><span class="val"></span></button>
+      <button class="opt" data-idx="2"><span class="letter">C</span><span class="val"></span></button>
+    </div>
+    <div class="foot"><button class="linkbtn" id="btn-finish">提前结束并查看结果</button></div>
+  </section>
+
+  <!-- 结果页 -->
+  <section id="page-result" class="card hide">
+    <div class="result-head">
+      <div class="trophy">🏆</div>
+      <div>
+        <h1>挑战结束</h1>
+        <div class="hero-sub" id="result-note">做得怎么样，一起来看看吧。</div>
+      </div>
+    </div>
+    <div class="result-big">
+      <div class="stat"><div class="num" id="r-done">0</div><div class="lbl">做题个数</div></div>
+      <div class="stat good"><div class="num" id="r-correct">0</div><div class="lbl">答对题个数</div></div>
+      <div class="stat time"><div class="num" id="r-time">0</div><div class="lbl">用时（秒）</div></div>
+    </div>
+    <div class="cheer" id="cheer"></div>
+    <p class="review-title" id="review-title" style="display:none">错题回顾（正确答案）</p>
+    <div class="review" id="review"></div>
+    <button class="btn btn-primary" id="btn-again">再来一套 →</button>
+    <div class="foot"><button class="linkbtn" id="btn-home">返回设置</button></div>
+  </section>
+
+</div>
+
+<!-- 右下角对错提示 -->
+<div id="toast" class="toast hide"></div>
+
+<script>
+(function(){
+  var $ = function(id){ return document.getElementById(id); };
+  var state = {
+    count:20, seconds:210, level:'std',
+    questions:[], idx:0, done:0, correct:0,
+    results:[], startAt:0, endAt:0, timerId:null, locked:false, finished:false
+  };
+  var toastLeaveTimer=null, toastHideTimer=null;
+
+  function randInt(a,b){ return a + Math.floor(Math.random()*(b-a+1)); }
+  function shuffle(arr){
+    for(var i=arr.length-1;i>0;i--){
+      var j=Math.floor(Math.random()*(i+1));
+      var t=arr[i]; arr[i]=arr[j]; arr[j]=t;
+    }
+    return arr;
+  }
+
+  // 生成一道题：{expr, answer, choices, type, typeLabel}
+  function makeQuestion(level){
+    var roll = Math.random();
+    var kind;
+    if(level==='easy'){
+      kind = roll<0.65 ? 'small' : (roll<0.85 ? 'big' : 'trick');
+    }else if(level==='hard'){
+      kind = roll<0.20 ? 'small' : (roll<0.55 ? 'big' : 'trick');
+    }else{
+      kind = roll<0.30 ? 'small' : (roll<0.65 ? 'big' : 'trick');
+    }
+
+    var a,b,c,answer,expr,typeLabel;
+
+    if(kind==='small'){
+      if(Math.random()<0.55){
+        a=randInt(3,19); b=randInt(3,19);
+        answer=a+b; expr=a+' + '+b+' = ?'; typeLabel='小数字加法';
+      }else{
+        a=randInt(8,24); b=randInt(2,a-1);
+        answer=a-b; expr=a+' − '+b+' = ?'; typeLabel='小数字减法';
+      }
+    }else if(kind==='big'){
+      if(Math.random()<0.55){
+        a=randInt(28,199); b=randInt(16,99);
+        answer=a+b; expr=a+' + '+b+' = ?'; typeLabel='大数加法';
+      }else{
+        a=randInt(60,260); b=randInt(18,Math.min(120,a-5));
+        answer=a-b; expr=a+' − '+b+' = ?'; typeLabel='大数减法';
+      }
+    }else{
+      var t=Math.floor(Math.random()*5);
+      if(t===0){ // 凑整百：98+47
+        a=randInt(88,99); b=randInt(23,79);
+        answer=a+b; expr=a+' + '+b+' = ?'; typeLabel='巧算·凑整';
+      }else if(t===1){ // 互补凑整：46+54 或 73+127
+        var target=Math.random()<0.65?100:200;
+        a=randInt(Math.floor(target*0.25),Math.floor(target*0.75));
+        b=target-a;
+        answer=a+b; expr=a+' + '+b+' = ?'; typeLabel='巧算·凑整';
+      }else if(t===2){ // 整百减：100-37 / 200-68
+        var h=randInt(1,3)*100;
+        b=randInt(18,88); a=h;
+        answer=a-b; expr=a+' − '+b+' = ?'; typeLabel='巧算·整百减';
+      }else if(t===3){ // 凑十连加：8+5+2
+        a=randInt(6,9); b=randInt(3,8);
+        c=10-a;
+        answer=a+b+c; expr=a+' + '+b+' + '+c+' = ?'; typeLabel='巧算·凑十';
+      }else{ // 交换凑整：25+18+75
+        a=randInt(2,8)*10+5; b=randInt(12,39); c=100-a;
+        answer=a+b+c; expr=a+' + '+b+' + '+c+' = ?'; typeLabel='巧算·凑整';
+      }
+    }
+
+    // 构造2个合理干扰项
+    var pool=[];
+    var deltas=[1,-1,2,-2,10,-10,9,-9,11,-11,20,-20];
+    shuffle(deltas);
+    for(var i=0;i<deltas.length;i++){
+      var cand=answer+deltas[i];
+      if(cand<0) continue;
+      if(cand===answer) continue;
+      if(pool.indexOf(cand)===-1) pool.push(cand);
+      if(pool.length>=2) break;
+    }
+    while(pool.length<2){ pool.push(answer+2+pool.length); }
+
+    var choices=shuffle([answer].concat(pool));
+    return {expr:expr, answer:answer, choices:choices, type:kind, typeLabel:typeLabel};
+  }
+
+  function buildQuestions(count,level){
+    var list=[], seen={}, guard=0;
+    while(list.length<count && guard<count*40){
+      guard++;
+      var q=makeQuestion(level);
+      if(seen[q.expr]) continue;
+      seen[q.expr]=true;
+      list.push(q);
+    }
+    return shuffle(list);
+  }
+
+  function fmtTime(sec){
+    var m=Math.floor(sec/60), s=sec%60;
+    return (m<10?'0':'')+m+':'+(s<10?'0':'')+s;
+  }
+
+  function show(id){
+    ['page-start','page-quiz','page-result'].forEach(function(p){
+      $(p).classList.toggle('hide', p!==id);
+    });
+  }
+
+  function renderQuestion(){
+    var q=state.questions[state.idx];
+    $('q-type').textContent=q.typeLabel;
+    var qEl=$('question');
+    qEl.textContent=q.expr;
+    qEl.classList.remove('pop'); void qEl.offsetWidth; qEl.classList.add('pop');
+    $('progress').textContent='第 '+(state.idx+1)+' / '+state.questions.length+' 题';
+    var opts=document.querySelectorAll('#options .opt');
+    for(var i=0;i<3;i++){
+      opts[i].classList.remove('pick-ok','pick-no');
+      opts[i].querySelector('.val').textContent=q.choices[i];
+    }
+    var pct=state.idx/state.questions.length*100;
+    $('bar-fill').style.width=pct+'%';
+    $('bar-rocket').style.left=pct+'%';
+  }
+
+  function tick(){
+    var left = state.seconds - Math.floor((Date.now()-state.startAt)/1000);
+    if(left<=0){ left=0; $('timer').textContent='⏱ '+fmtTime(0); finish(); return; }
+    $('timer').textContent='⏱ '+fmtTime(left);
+    $('timer').classList.toggle('urgent', left<=30);
+  }
+
+  // 右下角提示：滑入 -> 停留 -> 消隐（答错只提示错误，不显示正确答案）
+  function showToast(ok, stayMs){
+    var t=$('toast');
+    clearTimeout(toastLeaveTimer);
+    clearTimeout(toastHideTimer);
+    t.className='toast '+(ok?'toast-ok':'toast-no');
+    t.innerHTML = ok
+      ? '<span class="t-ico">✓</span><span>答对啦！</span>'
+      : '<span class="t-ico">✕</span><span>答错了，再想想～</span>';
+    void t.offsetWidth;               // 触发入场动画
+    t.classList.add('show');
+    toastLeaveTimer=setTimeout(function(){ t.classList.add('leave'); }, stayMs);
+    toastHideTimer=setTimeout(function(){ t.classList.add('hide'); }, stayMs+260);
+  }
+
+  function start(){
+    state.count=parseInt($('set-count').value,10);
+    state.seconds=parseInt($('set-time').value,10);
+    state.level=$('set-level').value;
+    state.questions=buildQuestions(state.count,state.level);
+    state.idx=0; state.done=0; state.correct=0; state.results=[];
+    state.locked=false; state.finished=false;
+    $('toast').className='toast hide';
+    $('timer').textContent='⏱ '+fmtTime(state.seconds);
+    $('timer').classList.remove('urgent');
+    show('page-quiz');
+    renderQuestion();
+    state.startAt=Date.now();
+    clearInterval(state.timerId);
+    state.timerId=setInterval(tick,200);
+  }
+
+  function answer(idx){
+    if(state.locked || state.finished) return;
+    var q=state.questions[state.idx];
+    var chosen=q.choices[idx];
+    var ok=(chosen===q.answer);
+    state.done++;
+    if(ok) state.correct++;
+    state.results.push({expr:q.expr, answer:q.answer, chosen:chosen, ok:ok});
+    state.locked=true;
+
+    var opts=document.querySelectorAll('#options .opt');
+    opts[idx].classList.add(ok ? 'pick-ok' : 'pick-no');
+    var stay = ok ? 380 : 520;
+    showToast(ok, stay);
+
+    setTimeout(function(){
+      if(state.finished) return;
+      if(state.idx+1 >= state.questions.length){ finish(); return; }
+      state.locked=false;
+      state.idx++;
+      renderQuestion();
+    }, stay+240);
+  }
+
+  function finish(){
+    if(state.finished) return;
+    state.finished=true;
+    clearInterval(state.timerId);
+    clearTimeout(toastLeaveTimer);
+    clearTimeout(toastHideTimer);
+    $('toast').className='toast hide';
+    state.endAt=Date.now();
+    var used=Math.min(state.seconds, Math.round((state.endAt-state.startAt)/1000));
+    $('r-done').textContent=state.done;
+    $('r-correct').textContent=state.correct;
+    $('r-time').textContent=used;
+    $('result-note').textContent='共 '+state.questions.length+' 题，限时 '+fmtTime(state.seconds)+'。';
+
+    var rate = state.done>0 ? state.correct/state.done : 0;
+    var cheer;
+    if(state.done===0){ cheer='还没来得及作答，我们再慢慢来一次就好。'; }
+    else if(rate>=0.9){ cheer='答对很稳！速度和准确率都棒棒的，继续保持这份专注。'; }
+    else if(rate>=0.7){ cheer='做得不错！把错题再看一眼，下次会更顺。'; }
+    else if(rate>=0.5){ cheer='已经完成不少啦，慢慢练，一次比一次熟就很好。'; }
+    else{ cheer='认真做完就是进步，先不急，我们一道一道慢慢看。'; }
+    $('cheer').textContent=cheer;
+
+    var wrong=state.results.filter(function(r){ return !r.ok; });
+    var rv=$('review'); rv.innerHTML='';
+    if(wrong.length>0){
+      $('review-title').style.display='block';
+      wrong.forEach(function(r){
+        var d=document.createElement('div'); d.className='rev-item';
+        var e=document.createElement('span'); e.className='expr'; e.textContent=r.expr;
+        var s=document.createElement('span'); s.className='ans';
+        s.innerHTML='正确答案 <b>'+r.answer+'</b>'+(r.chosen!==undefined?' · 选了 '+r.chosen:'');
+        d.appendChild(e); d.appendChild(s); rv.appendChild(d);
+      });
+    }else{
+      $('review-title').style.display='none';
+    }
+    $('bar-fill').style.width='100%';
+    $('bar-rocket').style.left='100%';
+    show('page-result');
+  }
+
+  $('btn-start').addEventListener('click', start);
+  $('btn-again').addEventListener('click', start);
+  $('btn-home').addEventListener('click', function(){ show('page-start'); });
+  $('btn-finish').addEventListener('click', finish);
+  var optBtns=document.querySelectorAll('#options .opt');
+  for(var i=0;i<optBtns.length;i++){
+    (function(btn){ btn.addEventListener('click', function(){
+      answer(parseInt(btn.getAttribute('data-idx'),10));
+    }); })(optBtns[i]);
+  }
+  // 防止双指缩放
+  document.addEventListener('gesturestart', function(e){ e.preventDefault(); });
+})();
+</script>
+</body>
+</html>
